@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f4f0">
+    <meta name="description" content="인체 근육을 직접 선택해 위치와 기능을 알아보는 인터랙티브 해부도">
+    <title>Muscle Atlas — 인터랙티브 근육 해부도</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="styles.css">
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="topbar">
+        <a class="brand" href="#" aria-label="Muscle Atlas 홈">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 28 28"><path d="M7 5c3 0 4 3 4 6v2h6v-2c0-3 1-6 4-6M5 8v12m18-12v12M8 14h12M7 23c3 0 4-3 4-6m10 6c-3 0-4-3-4-6"/></svg>
+          </span>
+          <span class="brand-name">MUSCLE<span>ATLAS</span></span>
+        </a>
+        <div class="topbar-meta"><span class="status-dot"></span> 인터랙티브 해부도 <span class="meta-divider">/</span> 01 — 13</div>
+        <a class="about-link" href="#about">사용 안내 <span aria-hidden="true">↗</span></a>
+      </header>
+
+      <main>
+        <section class="intro" aria-labelledby="page-title">
+          <p class="eyebrow"><span>ANATOMY, MADE VISIBLE</span><span class="eyebrow-line"></span><span>VOL. 01</span></p>
+          <h1 id="page-title">몸의 움직임을<br><span>근육에서 이해하다.</span></h1>
+          <p class="intro-copy">해부도에서 근육을 선택해 보세요.<br class="mobile-break"> 위치와 기능을 한눈에 살펴볼 수 있습니다.</p>
+        </section>
+
+        <section class="atlas-layout" aria-label="인터랙티브 근육 해부도">
+          <div class="diagram-card">
+            <div class="diagram-toolbar">
+              <div class="view-label"><span class="tiny-label">BODY VIEW</span><span id="view-name">앞면</span></div>
+              <div class="view-switch" role="group" aria-label="인체 방향 선택">
+                <button class="view-button is-active" type="button" data-view="front" aria-pressed="true">앞면</button>
+                <button class="view-button" type="button" data-view="back" aria-pressed="false">뒷면</button>
+              </div>
+            </div>
+            <div class="diagram-stage">
+              <div class="diagram-grid" aria-hidden="true"></div>
+              <span class="stage-coordinate coordinate-top">ANTERIOR <span>·</span> 01</span>
+              <span class="stage-coordinate coordinate-bottom">SELECT A MUSCLE <span>↗</span></span>
+              <svg id="anatomy-svg" class="anatomy-svg" viewBox="0 0 400 650" role="img" aria-label="앞면 인체 근육 해부도. 근육 부위를 선택할 수 있습니다." xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <linearGradient id="body-shade" x1="0" x2="1" y1="0" y2="0">
+                    <stop offset="0" stop-color="#dfd5c9"/>
+                    <stop offset=".48" stop-color="#f0e9df"/>
+                    <stop offset="1" stop-color="#d8cbbd"/>
+                  </linearGradient>
+                  <linearGradient id="muscle-shade" x1="0" x2="1" y1="0" y2="1">
+                    <stop offset="0" stop-color="#e79a83"/>
+                    <stop offset="1" stop-color="#ca6f5c"/>
+                  </linearGradient>
+                </defs>
+                <g id="body-base" aria-hidden="true">
+                  <circle class="body-shape" cx="200" cy="68" r="31"/>
+                  <path class="body-shape" d="M185 99h30v27c13 4 29 10 43 20l22 16-22 41-15-9 13 61c4 21-1 35-12 40l-5 19 10 34-15 28H186l-15-28 10-34-5-19c-11-5-16-19-12-40l13-61-15 9-22-41 22-16c14-10 30-16 43-20z"/>
+                  <path class="body-shape" d="m148 160-23 42-19 79 12 4 27-66 16-30zm104 0 23 42 19 79-12 4-27-66-16-30z"/>
+                  <path class="body-shape" d="m176 337-7 39-2 76 9 44 14 2 6-48 4-62 4 62 6 48 14-2 9-44-2-76-7-39z"/>
+                  <path class="body-shape" d="m168 492-11 65 4 47 15 1 11-43 8-65zm64 0 11 65-4 47-15 1-11-43-8-65z"/>
+                  <path class="body-line" d="M200 128v203M174 174l26 17 26-17M181 226h38M183 277h34M185 309h30"/>
+                </g>
+
+                <g id="front-layer" class="view-layer">
+                  <g class="muscle" data-muscle="deltoid" role="button" tabindex="0" aria-label="삼각근 선택">
+                    <path class="muscle-shape" d="M157 144q14-12 28-5l12 20-7 34q-16 2-29-8l-11-19z"/>
+                    <path class="muscle-shape" d="M243 144q-14-12-28-5l-12 20 7 34q16 2 29-8l11-19z"/>
+                  </g>
+                  <g class="muscle" data-muscle="chest" role="button" tabindex="0" aria-label="대흉근 선택">
+                    <path class="muscle-shape" d="M171 163q12-8 26 1v39q-17 1-31-9l-7-15z"/>
+                    <path class="muscle-shape" d="M229 163q-12-8-26 1v39q17 1 31-9l7-15z"/>
+                  </g>
+                  <g class="muscle" data-muscle="biceps" role="button" tabindex="0" aria-label="상완이두근 선택">
+                    <path class="muscle-shape" d="M155 199q11 0 17 11l-5 39q-4 11-13 11l-7-29z"/>
+                    <path class="muscle-shape" d="M245 199q-11 0-17 11l5 39q4 11 13 11l7-29z"/>
+                  </g>
+                  <g class="muscle" data-muscle="forearm" role="button" tabindex="0" aria-label="전완근 선택">
+                    <path class="muscle-shape" d="m145 263 13 2 8 38-9 39-13-3-4-34z"/>
+                    <path class="muscle-shape" d="m255 263-13 2-8 38 9 39 13-3 4-34z"/>
+                  </g>
+                  <g class="muscle" data-muscle="abs" role="button" tabindex="0" aria-label="복직근 선택">
+                    <path class="muscle-shape" d="M184 207q16 4 32 0l-2 93q-13 8-28 0z"/>
+                    <path class="muscle-detail" d="M186 230h28m-28 22h28m-28 22h28m-28 21h28"/>
+                  </g>
+                  <g class="muscle" data-muscle="obliques" role="button" tabindex="0" aria-label="외복사근 선택">
+                    <path class="muscle-shape" d="m164 205 17 7-5 76-13-12-8-39z"/>
+                    <path class="muscle-shape" d="m236 205-17 7 5 76 13-12 8-39z"/>
+                  </g>
+                  <g class="muscle" data-muscle="quadriceps" role="button" tabindex="0" aria-label="대퇴사두근 선택">
+                    <path class="muscle-shape" d="m178 341 19 2-1 68-10 27-12-8-2-46z"/>
+                    <path class="muscle-shape" d="m222 341-19 2 1 68 10 27 12-8 2-46z"/>
+                  </g>
+                  <g class="muscle" data-muscle="calves" role="button" tabindex="0" aria-label="비복근 선택">
+                    <path class="muscle-shape" d="m170 500 18 2-5 45-10 32-10-2 2-36z"/>
+                    <path class="muscle-shape" d="m230 500-18 2 5 45 10 32 10-2-2-36z"/>
+                  </g>
+                </g>
+
+                <g id="back-layer" class="view-layer" hidden>
+                  <g class="muscle" data-muscle="trapezius" role="button" tabindex="0" aria-label="승모근 선택">
+                    <path class="muscle-shape" d="m177 127 23 12 23-12 25 17-18 45-30 14-30-14-18-45z"/>
+                  </g>
+                  <g class="muscle" data-muscle="deltoid" role="button" tabindex="0" aria-label="삼각근 선택">
+                    <path class="muscle-shape" d="M157 144q14-12 28-5l12 20-7 34q-16 2-29-8l-11-19z"/>
+                    <path class="muscle-shape" d="M243 144q-14-12-28-5l-12 20 7 34q16 2 29-8l11-19z"/>
+                  </g>
+                  <g class="muscle" data-muscle="triceps" role="button" tabindex="0" aria-label="상완삼두근 선택">
+                    <path class="muscle-shape" d="M155 199q11 0 17 11l-5 39q-4 11-13 11l-7-29z"/>
+                    <path class="muscle-shape" d="M245 199q-11 0-17 11l5 39q4 11 13 11l7-29z"/>
+                  </g>
+                  <g class="muscle" data-muscle="lats" role="button" tabindex="0" aria-label="광배근 선택">
+                    <path class="muscle-shape" d="m173 190 27 12v89q-17-1-29-19l-15-49z"/>
+                    <path class="muscle-shape" d="m227 190-27 12v89q17-1 29-19l15-49z"/>
+                  </g>
+                  <g class="muscle" data-muscle="glutes" role="button" tabindex="0" aria-label="대둔근 선택">
+                    <path class="muscle-shape" d="M170 287q15-9 30 2v43l-23 7-12-22z"/>
+                    <path class="muscle-shape" d="M230 287q-15-9-30 2v43l23 7 12-22z"/>
+                  </g>
+                  <g class="muscle" data-muscle="hamstrings" role="button" tabindex="0" aria-label="햄스트링 선택">
+                    <path class="muscle-shape" d="m176 341 20 2-3 68-10 27-12-8-2-46z"/>
+                    <path class="muscle-shape" d="m224 341-20 2 3 68 10 27 12-8 2-46z"/>
+                  </g>
+                  <g class="muscle" data-muscle="calves" role="button" tabindex="0" aria-label="비복근 선택">
+                    <path class="muscle-shape" d="m170 500 18 2-5 45-10 32-10-2 2-36z"/>
+                    <path class="muscle-shape" d="m230 500-18 2 5 45 10 32 10-2-2-36z"/>
+                  </g>
+                </g>
+              </svg>
+              <div class="diagram-hint"><span class="hint-cursor" aria-hidden="true">＋</span><span>근육을 선택하면 자세히 볼 수 있어요</span></div>
+            </div>
+            <div class="diagram-footer">
+              <span><span class="legend-dot"></span> 선택 가능한 근육</span>
+              <button id="reset-view" class="reset-button" type="button"><span aria-hidden="true">⤢</span> 전체 보기</button>
+            </div>
+          </div>
+
+          <aside class="detail-card" aria-live="polite">
+            <div class="detail-topline">
+              <span class="tiny-label">MUSCLE PROFILE</span>
+              <span id="muscle-number" class="profile-number">— / 13</span>
+            </div>
+            <div id="detail-content" class="detail-content">
+              <div class="empty-state">
+                <span class="empty-icon" aria-hidden="true">
+                  <svg viewBox="0 0 48 48"><path d="M14 9c5 0 7 5 7 10v4h6v-4c0-5 2-10 7-10M10 15v20m28-20v20M14 25h20M14 39c5 0 7-5 7-10m13 10c-5 0-7-5-7-10"/></svg>
+                </span>
+                <p class="empty-kicker">EXPLORE THE BODY</p>
+                <h2>어떤 근육이<br>궁금하신가요?</h2>
+                <p class="empty-copy">왼쪽 해부도에서 원하는 부위를 누르면 위치와 주요 기능을 확인할 수 있습니다.</p>
+                <div class="quick-picks">
+                  <span class="tiny-label">빠른 선택</span>
+                  <div class="quick-pick-list">
+                    <button type="button" data-pick="chest">대흉근 <span>↗</span></button>
+                    <button type="button" data-pick="abs">복직근 <span>↗</span></button>
+                    <button type="button" data-pick="quadriceps">대퇴사두근 <span>↗</span></button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="detail-bottom"><span>HUMAN MUSCULATURE</span><span>학습용 자료 · 2026</span></div>
+          </aside>
+        </section>
+        <p id="about" class="disclaimer"><span aria-hidden="true">ⓘ</span> 이 자료는 일반적인 학습을 위한 해부학 안내이며, 의학적 진단이나 치료를 대신하지 않습니다.</p>
+      </main>
+      <footer class="site-footer">
+        <span>© MUSCLE ATLAS</span><span>몸을 이해하는 작은 지도</span><span>DESIGNED FOR CURIOSITY <span aria-hidden="true">✳</span></span>
+      </footer>
+    </div>
+  </body>
+</html>
