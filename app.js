@@ -118,24 +118,92 @@ const muscles = {
   }
 };
 
-const svg = document.querySelector("#anatomy-svg");
+const svgNamespace = "http://www.w3.org/2000/svg";
+const model = document.querySelector("#anatomy-model");
+const frontSvg = document.querySelector("#anatomy-svg");
+const backSvg = frontSvg.cloneNode(true);
+backSvg.id = "anatomy-svg-back";
+backSvg.classList.remove("face-front");
+backSvg.classList.add("face-back");
+backSvg.setAttribute("aria-label", "뒷면 인체 근육 해부도. 근육 부위를 선택할 수 있습니다.");
+
+const backNodes = [backSvg, ...backSvg.querySelectorAll("[id]")];
+const backIdMap = new Map(backNodes.map((node) => [node.id, `${node.id}-back`]));
+backNodes.forEach((node) => {
+  node.id = backIdMap.get(node.id);
+  [...node.attributes].forEach((attribute) => {
+    attribute.value = attribute.value.replace(/url\(#([^)]+)\)/g, (_, id) => `url(#${backIdMap.get(id) || id})`);
+  });
+});
+backSvg.id = "anatomy-svg-back";
+backSvg.querySelector(".view-layer").remove();
+backSvg.querySelector(".view-layer").removeAttribute("hidden");
+frontSvg.querySelector("#back-layer").remove();
+model.append(backSvg);
+
+function createSideFace(side) {
+  const face = document.createElementNS(svgNamespace, "svg");
+  face.setAttribute("viewBox", "0 0 400 650");
+  face.setAttribute("aria-hidden", "true");
+  face.setAttribute("focusable", "false");
+  face.classList.add("anatomy-svg", `face-side-${side}`);
+  const mirror = side === "left" ? "translate(400 0) scale(-1 1)" : "";
+  face.innerHTML = `
+    <defs>
+      <linearGradient id="side-body-shade-${side}" x1="0" x2="1" y1="0" y2="0">
+        <stop offset="0" stop-color="#d8cbbd"/><stop offset=".52" stop-color="#f0e9df"/><stop offset="1" stop-color="#d9cec1"/>
+      </linearGradient>
+      <linearGradient id="side-muscle-shade-${side}" x1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#e6a18a"/><stop offset="1" stop-color="#c46d59"/>
+      </linearGradient>
+    </defs>
+    <g transform="${mirror}">
+      <g aria-hidden="true">
+        <path class="side-body" fill="url(#side-body-shade-${side})" d="M187 39c10-8 26-3 31 8l3 13 9 9-9 5q-1 16-14 23l-2 12q14 6 22 20 7 11 4 25-2 10 5 20l-3 19q-4 14-14 25l-4 42q-1 18 7 34l-8 38 8 39-5 53-11 38 8 28 17 20 18 7-2 7h-35l-15-16-9-33-2-34 5-55-8-44-11-40-7-40q-3-15-14-25l-4-20 8-20q4-11 0-23l-5-23q-4-20 5-37 7-13 22-18l-1-11q-15-8-16-23l-9-6 7-8 1-13q2-12 12-17z"/>
+        <path class="side-body" fill="url(#side-body-shade-${side})" d="M216 148q10 3 14 13l5 37-3 36-8 23-10-4 1-32-6-34z"/>
+        <path class="side-body" fill="url(#side-body-shade-${side})" d="M202 604q10 7 18 20l23 8-2 7h-39l-9-12z"/>
+        <path class="side-body" fill="url(#side-body-shade-${side})" d="M182 606q8 6 13 16l-2 14h-31l-4-6 11-8z"/>
+        <path class="side-fiber" d="M193 103q12 5 20 1m-25 46q15 9 31 4m-30 20q13 10 29 5m-32 19q13 8 28 3m-17 43q12 5 22 0m-34 65q12 9 26 5m-20 80q12 10 23 3m-26 74q13 9 25 3"/>
+        <path d="M213 57q3 1 4 4m-17 12q5 3 10 1" fill="none" stroke="#bcae9f" stroke-linecap="round" stroke-width="1"/>
+      </g>
+      <g aria-hidden="true">
+        <path class="side-muscle" fill="url(#side-muscle-shade-${side})" d="M207 145q15-5 24 11l-2 24q-8 10-20 3l-8-17z"/>
+        <path class="side-muscle" fill="url(#side-muscle-shade-${side})" d="M207 166q12-5 20 6l-3 31q-6 10-16 5l-7-22z"/>
+        <path class="side-muscle" fill="url(#side-muscle-shade-${side})" d="M205 203q12-4 18 7l-4 29-11 8-7-22z"/>
+        <path class="side-muscle" fill="url(#side-muscle-shade-${side})" d="M200 225q14 7 15 27l-5 28q-8 8-15 0l-3-33z"/>
+        <path class="side-muscle" fill="url(#side-muscle-shade-${side})" d="M180 286q14-8 29 1l8 24-10 24-23-8-10-21z"/>
+        <path class="side-muscle" fill="url(#side-muscle-shade-${side})" d="M193 337q13-8 23 0l4 55-7 32-13 9-9-27 4-36z"/>
+        <path class="side-muscle" fill="url(#side-muscle-shade-${side})" d="M178 347q14-7 22 2l-5 55-10 24-12-8-2-40z"/>
+        <path class="side-muscle" fill="url(#side-muscle-shade-${side})" d="M178 478q13-6 24 2l-1 41-9 37-12 2-7-29 5-29z"/>
+        <path class="side-fiber" d="m211 153 12 17m-11 24 9 13m-8 32 7 22m-24 47 15 20m-10 53 5 43m-20-77 8 55m-14 89 9 37"/>
+      </g>
+    </g>`;
+  return face;
+}
+
+const sideRightSvg = createSideFace("right");
+const sideLeftSvg = createSideFace("left");
+model.append(sideRightSvg, sideLeftSvg);
+
 const detailContent = document.querySelector("#detail-content");
 const numberLabel = document.querySelector("#muscle-number");
 const viewName = document.querySelector("#view-name");
 const viewButtons = [...document.querySelectorAll(".view-button")];
-const viewLayers = [...document.querySelectorAll(".view-layer")];
 const originalViewBox = { x: 0, y: 0, width: 400, height: 650 };
 let currentView = "front";
+let rotationAngle = 0;
 let selectedMuscle = null;
 let zoomFrame = null;
+let dragState = null;
+let suppressClick = false;
 
 function showMuscle(key) {
   const muscle = muscles[key];
   if (!muscle) return;
 
   selectedMuscle = key;
-  svg.querySelectorAll(".muscle").forEach((region) => {
-    const active = region.dataset.muscle === key && region.closest(".view-layer:not([hidden])");
+  model.querySelectorAll(".muscle").forEach((region) => {
+    const active = region.dataset.muscle === key && region.closest("svg") === activeSvg();
     region.classList.toggle("is-selected", Boolean(active));
     region.setAttribute("aria-pressed", String(Boolean(active)));
   });
@@ -159,13 +227,19 @@ function showMuscle(key) {
       <span class="action-chip"><span aria-hidden="true">↗</span> 대표 움직임 · ${muscle.movement}</span>
     </article>`;
 
-  const region = [...svg.querySelectorAll(".view-layer:not([hidden]) .muscle")]
+  const region = [...activeSvg().querySelectorAll(".muscle")]
     .find((item) => item.dataset.muscle === key);
   if (region) zoomTo(region);
 }
 
+function activeSvg() {
+  return currentView === "front" ? frontSvg : backSvg;
+}
+
 function setViewBox(box) {
-  svg.setAttribute("viewBox", `${box.x} ${box.y} ${box.width} ${box.height}`);
+  model.querySelectorAll(".anatomy-svg").forEach((face) => {
+    face.setAttribute("viewBox", `${box.x} ${box.y} ${box.width} ${box.height}`);
+  });
 }
 
 function zoomTo(region) {
@@ -184,7 +258,7 @@ function zoomTo(region) {
     height
   };
   if (zoomFrame) cancelAnimationFrame(zoomFrame);
-  const current = svg.viewBox.baseVal;
+  const current = activeSvg().viewBox.baseVal;
   const start = { x: current.x, y: current.y, width: current.width, height: current.height };
   const startTime = performance.now();
   const duration = 430;
@@ -207,7 +281,7 @@ function resetView() {
   zoomFrame = null;
   selectedMuscle = null;
   setViewBox(originalViewBox);
-  svg.querySelectorAll(".muscle").forEach((region) => {
+  model.querySelectorAll(".muscle").forEach((region) => {
     region.classList.remove("is-selected");
     region.setAttribute("aria-pressed", "false");
   });
@@ -245,23 +319,54 @@ function bindQuickPicks() {
 
 function changeView(view) {
   currentView = view;
-  viewLayers.forEach((layer) => layer.toggleAttribute("hidden", layer.id !== `${view}-layer`));
-  viewButtons.forEach((button) => {
-    const active = button.dataset.view === view;
-    button.classList.toggle("is-active", active);
-    button.setAttribute("aria-pressed", String(active));
-  });
-  viewName.textContent = view === "front" ? "앞면" : "뒷면";
-  svg.setAttribute("aria-label", `${view === "front" ? "앞면" : "뒷면"} 인체 근육 해부도. 근육 부위를 선택할 수 있습니다.`);
-  const coordinate = document.querySelector(".coordinate-top");
-  coordinate.innerHTML = `${view === "front" ? "ANTERIOR" : "POSTERIOR"} <span>·</span> 01`;
+  rotationAngle = view === "front" ? 0 : 180;
+  model.style.transform = `rotateY(${rotationAngle}deg)`;
+  updateViewControls();
   resetView();
 }
 
-svg.querySelectorAll(".muscle").forEach((region) => {
+function updateViewControls() {
+  viewButtons.forEach((button) => {
+    const active = button.dataset.view === currentView;
+    button.classList.toggle("is-active", active);
+    button.setAttribute("aria-pressed", String(active));
+  });
+  viewName.textContent = currentView === "front" ? "앞면" : "뒷면";
+  frontSvg.setAttribute("aria-hidden", String(currentView !== "front"));
+  backSvg.setAttribute("aria-hidden", String(currentView !== "back"));
+  frontSvg.querySelectorAll(".muscle").forEach((region) => {
+    region.setAttribute("tabindex", currentView === "front" ? "0" : "-1");
+  });
+  backSvg.querySelectorAll(".muscle").forEach((region) => {
+    region.setAttribute("tabindex", currentView === "back" ? "0" : "-1");
+  });
+  const coordinate = document.querySelector(".coordinate-top");
+  coordinate.innerHTML = `${currentView === "front" ? "ANTERIOR" : "POSTERIOR"} <span>·</span> 01`;
+  frontSvg.setAttribute("aria-label", "앞면 인체 근육 해부도. 근육 부위를 선택할 수 있습니다.");
+  backSvg.setAttribute("aria-label", "뒷면 인체 근육 해부도. 근육 부위를 선택할 수 있습니다.");
+}
+
+function viewForAngle(angle) {
+  return Math.cos(angle * Math.PI / 180) >= 0 ? "front" : "back";
+}
+
+function finishRotation() {
+  const nextView = viewForAngle(rotationAngle);
+  if (nextView !== currentView) {
+    currentView = nextView;
+    updateViewControls();
+    resetView();
+  }
+}
+
+model.querySelectorAll(".muscle").forEach((region) => {
   region.setAttribute("aria-pressed", "false");
-  region.addEventListener("click", () => showMuscle(region.dataset.muscle));
+  region.addEventListener("click", () => {
+    if (suppressClick || region.closest("svg") !== activeSvg()) return;
+    showMuscle(region.dataset.muscle);
+  });
   region.addEventListener("keydown", (event) => {
+    if (region.closest("svg") !== activeSvg()) return;
     if (event.key === "Enter" || event.key === " ") {
       event.preventDefault();
       showMuscle(region.dataset.muscle);
@@ -270,4 +375,39 @@ svg.querySelectorAll(".muscle").forEach((region) => {
 });
 viewButtons.forEach((button) => button.addEventListener("click", () => changeView(button.dataset.view)));
 document.querySelector("#reset-view").addEventListener("click", resetView);
+const diagramStage = document.querySelector(".diagram-stage");
+diagramStage.addEventListener("pointerdown", (event) => {
+  if ((event.pointerType === "mouse" && event.button !== 0) || event.target.closest("button, a, .muscle")) return;
+  dragState = { pointerId: event.pointerId, startX: event.clientX, startAngle: rotationAngle, moved: false };
+  diagramStage.setPointerCapture(event.pointerId);
+});
+diagramStage.addEventListener("pointermove", (event) => {
+  if (!dragState || dragState.pointerId !== event.pointerId) return;
+  const delta = event.clientX - dragState.startX;
+  if (!dragState.moved && Math.abs(delta) < 4) return;
+  dragState.moved = true;
+  model.classList.add("is-dragging");
+  rotationAngle = ((dragState.startAngle + delta * 0.8) % 360 + 360) % 360;
+  model.style.transform = `rotateY(${rotationAngle}deg)`;
+});
+function endDrag(event) {
+  if (!dragState || dragState.pointerId !== event.pointerId) return;
+  const moved = dragState.moved;
+  if (diagramStage.hasPointerCapture(event.pointerId)) diagramStage.releasePointerCapture(event.pointerId);
+  dragState = null;
+  model.classList.remove("is-dragging");
+  if (moved) {
+    suppressClick = true;
+    finishRotation();
+    window.setTimeout(() => { suppressClick = false; }, 500);
+  }
+}
+diagramStage.addEventListener("pointerup", endDrag);
+diagramStage.addEventListener("pointercancel", endDrag);
+diagramStage.addEventListener("click", (event) => {
+  if (!suppressClick) return;
+  event.preventDefault();
+  event.stopPropagation();
+}, true);
 bindQuickPicks();
+updateViewControls();
